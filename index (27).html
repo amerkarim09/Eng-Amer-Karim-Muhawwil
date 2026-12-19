@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eng Amer Karim · AK125 — محوّل | مكتب مهندس</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Eng Amer Karim","identifier":"AK125","url":"https://eng-amer-karim.vercel.app/","sameAs":["https://github.com/amerkarim114-hab","https://www.youtube.com/@Elfolazy","https://www.instagram.com/amer_karim181","https://cv-amer.vercel.app/"]}
+</script>
+<style>
+  :root{--bg:#12140f;--panel:#1a1d16;--line:#333a2c;--lime:#c9e06a;--ink:#f2f5ea;--dim:#a6b096}
+  *{box-sizing:border-box}
+  body{margin:0;background:#12140f;color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#161a13f2;position:sticky;top:0;z-index:9;flex-wrap:wrap}
+  header h1{margin:0;font-size:18px}
+  header .sub{font-size:12px;color:var(--dim)}
+  nav a{color:var(--lime);text-decoration:none;margin-inline-start:14px;font-size:14px;border-bottom:1px solid transparent;padding-bottom:2px}
+  nav a:hover,nav a:focus{border-color:var(--lime)}
+  main{max-width:1100px;margin:0 auto;padding:14px}
+  section{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  section h2{margin:0 0 12px;font-size:16px;color:var(--lime)}
+  #stage{padding:0;overflow:hidden;background:#0d0f0b}
+  canvas{display:block;width:100%;height:auto;touch-action:none}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:#161a13}
+  .chip{font-size:13px;padding:6px 10px;border:1px solid #3d4636;border-radius:999px;background:#1e231a}
+  .chip b{color:var(--lime)}
+  .row{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);background:#161a13;flex-wrap:wrap;align-items:center}
+  input,select{padding:10px 12px;border-radius:10px;border:1px solid #3d4636;background:#1e231a;color:var(--ink);font:15px inherit}
+  input[type=number]{width:140px}
+  button{font:inherit;padding:9px 16px;border-radius:10px;border:1px solid var(--lime);background:transparent;color:var(--lime);cursor:pointer}
+  button:hover{background:#242b1d}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+  th{color:var(--dim);font-weight:600}
+  #logList{list-style:none;margin:0;padding:0;font-size:14px}
+  #logList li{padding:8px 0;border-bottom:1px dashed var(--line);color:#e2e9d8}
+  .hint{font-size:13px;color:var(--dim);margin:8px 0 0;line-height:1.7}
+  .out{font-size:20px;color:var(--lime);font-variant-numeric:tabular-nums}
+  footer{text-align:center;color:#6f7a62;font-size:12px;padding:18px}
+  @media(max-width:640px){header h1{font-size:16px}nav a{margin-inline-start:8px;font-size:13px}section{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Eng Amer Karim · AK125</h1>
+    <div class="sub">محوّل — مكتب مهندس</div>
+  </div>
+  <nav>
+    <a href="#stage">المكتب</a>
+    <a href="#conv-sec">التحويل</a>
+    <a href="#table-sec">الجدول</a>
+    <a href="#log-sec">السجل</a>
+    <a href="#about-sec">عن الموقع</a>
+  </nav>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="scene" width="1040" height="600"></canvas>
+    <div class="hud">
+      <span class="chip">الناتج: <b id="hudOut">—</b></span>
+      <span class="chip">الفئة: <b id="hudCat">طول</b></span>
+      <span class="chip">تحويلات: <b id="hudCount">0</b></span>
+    </div>
+    <div class="row">
+      <input id="val" type="number" value="1" step="any" aria-label="القيمة">
+      <select id="cat" aria-label="الفئة">
+        <option value="length">طول</option>
+        <option value="mass">وزن</option>
+        <option value="temp">حرارة</option>
+        <option value="speed">سرعة</option>
+        <option value="data">بيانات</option>
+      </select>
+      <select id="from" aria-label="من"></select>
+      <select id="to" aria-label="إلى"></select>
+      <button id="btnSwap">اعكس</button>
+    </div>
+  </section>
+
+  <section id="conv-sec">
+    <h2>التحويل</h2>
+    <p class="out" id="resultLine">—</p>
+    <p class="hint">كل تحويل بيتحسب بمعادلة حقيقية (مش جدول أرقام محفوظة). المسطرة في المشهد بتتحرك مع القيمة.</p>
+  </section>
+
+  <section id="table-sec">
+    <h2>عوامل الفئة</h2>
+    <table id="factorTable">
+      <thead><tr><th>الوحدة</th><th>بالنسبة للوحدة الأساسية</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="log-sec">
+    <h2>السجل</h2>
+    <ul id="logList"><li>لسه مفيش تحويل — اكتب رقم.</li></ul>
+  </section>
+
+  <section id="about-sec">
+    <h2>عن الموقع</h2>
+    <p>مكتب مهندس في النهار: مسطرة معدنية، آلة حاسبة، ورق مخطط، كوب شاي، وقلم، وشمس داخلة من الشباك. تحوّل بين وحدات الطول والوزن والحرارة والسرعة والبيانات، والناتج بيتحسب فورًا بمعادلة حقيقية.</p>
+    <p class="hint">عمل: Eng Amer Karim · AK125</p>
+  </section>
+</main>
+<footer>Eng Amer Karim · AK125 — محوّل</footer>
+<script>
+(function(){
+  "use strict";
+  var cv=document.getElementById("scene"), ctx=cv.getContext("2d");
+  var W=cv.width, H=cv.height;
+  var CATS={
+    length:{name:"طول", base:"متر", units:{ "متر":1, "سنتيمتر":0.01, "مليمتر":0.001, "كيلومتر":1000, "قدم":0.3048, "بوصة":0.0254, "ياردة":0.9144, "ميل":1609.344 }},
+    mass:{name:"وزن", base:"كيلوجرام", units:{ "كيلوجرام":1, "جرام":0.001, "ملليجرام":0.000001, "طن":1000, "رطل":0.45359237, "أونصة":0.028349523125 }},
+    temp:{name:"حرارة", base:"°م", units:{ "°م":1, "°ف":1, "كلفن":1 }},
+    speed:{name:"سرعة", base:"م/ث", units:{ "م/ث":1, "كم/س":0.2777777778, "ميل/س":0.44704, "عقدة":0.5144444444 }},
+    data:{name:"بيانات", base:"بايت", units:{ "بايت":1, "كيلوبايت":1024, "ميجابايت":1048576, "جيجابايت":1073741824, "تيرابايت":1099511627776 }}
+  };
+  var S={cat:"length", from:"متر", to:"قدم", val:1, out:0, count:0, logRows:0, marker:0};
+  var t0=performance.now(), ac=null;
+  function audio(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; } } return ac; }
+  function clickSound(){
+    var a=audio(); if(!a) return;
+    var o=a.createOscillator(), g=a.createGain();
+    o.type="square"; o.frequency.value=760;
+    g.gain.value=0.025; o.connect(g); g.connect(a.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+0.08);
+    o.stop(a.currentTime+0.09);
+  }
+  function convert(v,cat,from,to){
+    if(cat==="temp"){
+      var c;
+      if(from==="°م") c=v; else if(from==="°ف") c=(v-32)*5/9; else c=v-273.15;
+      if(to==="°م") return c; if(to==="°ف") return c*9/5+32; return c+273.15;
+    }
+    var u=CATS[cat].units;
+    return v*u[from]/u[to];
+  }
+  function drawDesk(){
+    // wall + window
+    var g=ctx.createLinearGradient(0,0,0,H*0.52);
+    g.addColorStop(0,"#c9c3b0"); g.addColorStop(1,"#e8e2cf");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.52);
+    ctx.fillStyle="#a9d6ea"; ctx.fillRect(W*0.62,H*0.05,W*0.30,H*0.34);
+    ctx.strokeStyle="#8a7f66"; ctx.lineWidth=8; ctx.strokeRect(W*0.62,H*0.05,W*0.30,H*0.34);
+    ctx.beginPath(); ctx.moveTo(W*0.77,H*0.05); ctx.lineTo(W*0.77,H*0.39); ctx.stroke();
+    // sunlight patch
+    ctx.fillStyle="rgba(255,240,190,.35)";
+    ctx.beginPath(); ctx.moveTo(W*0.62,H*0.39); ctx.lineTo(W*0.95,H*0.39); ctx.lineTo(W*0.86,H*0.62); ctx.lineTo(W*0.50,H*0.62); ctx.closePath(); ctx.fill();
+    // desk
+    var d=ctx.createLinearGradient(0,H*0.52,0,H);
+    d.addColorStop(0,"#9c7b4f"); d.addColorStop(1,"#5f4728");
+    ctx.fillStyle=d; ctx.fillRect(0,H*0.52,W,H*0.48);
+    ctx.strokeStyle="rgba(0,0,0,.15)"; ctx.lineWidth=2;
+    for(var i=1;i<5;i++){ var y=H*0.52+i*30; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  }
+  function drawPaper(){
+    ctx.save();
+    ctx.translate(W*0.10,H*0.60);
+    ctx.rotate(-0.03);
+    ctx.fillStyle="rgba(0,0,0,.2)"; ctx.fillRect(6,8,300,220);
+    ctx.fillStyle="#fbf9f0"; ctx.fillRect(0,0,300,220);
+    ctx.strokeStyle="rgba(120,150,190,.45)"; ctx.lineWidth=1;
+    for(var i=0;i<12;i++){ ctx.beginPath(); ctx.moveTo(0,i*18+10); ctx.lineTo(300,i*18+10); ctx.stroke(); }
+    for(var j=0;j<14;j++){ ctx.beginPath(); ctx.moveTo(j*22,0); ctx.lineTo(j*22,220); ctx.stroke(); }
+    ctx.fillStyle="rgba(60,70,90,.55)"; ctx.font="13px monospace"; ctx.direction="ltr"; ctx.textAlign="left";
+    ctx.fillText("L = "+S.val+" "+S.from, 12, 34);
+    ctx.fillText("= "+fmt(S.out)+" "+S.to, 12, 58);
+    ctx.restore();
+  }
+  function drawRuler(){
+    var x=W*0.52, y=H*0.70, w=W*0.40, h=54;
+    ctx.fillStyle="#d8d2c2"; ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle="#8d8570"; ctx.lineWidth=2; ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle="#5a5344";
+    for(var i=0;i<=40;i++){
+      var tx=x+i*(w/40);
+      ctx.fillRect(tx,y,(i%10===0)?3:1.5,(i%10===0)?20:((i%5===0)?14:8));
+    }
+    ctx.direction="ltr"; ctx.textAlign="center"; ctx.font="12px monospace"; ctx.fillStyle="#4a4438";
+    for(var k=0;k<=4;k++){ ctx.fillText(String(k*10), x+k*(w/4), y+34); }
+    // marker
+    var mx=x+S.marker*w;
+    ctx.fillStyle="rgba(190,60,50,.9)";
+    ctx.beginPath(); ctx.moveTo(mx,y-4); ctx.lineTo(mx-8,y-18); ctx.lineTo(mx+8,y-18); ctx.closePath(); ctx.fill();
+  }
+  function drawCalc(){
+    var x=W*0.62, y=H*0.56, w=190, h=110;
+    ctx.fillStyle="#2c3130"; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle="#1a1f1e"; ctx.fillRect(x+12,y+12,w-24,40);
+    ctx.direction="ltr"; ctx.textAlign="right"; ctx.fillStyle="#c9e06a"; ctx.font="22px monospace";
+    ctx.fillText(fmt(S.out).slice(0,14), x+w-18, y+42);
+    ctx.fillStyle="#5b6462";
+    for(var r=0;r<3;r++){ for(var c=0;c<5;c++){ ctx.fillRect(x+14+c*32,y+62+r*16,24,10); } }
+  }
+  function drawCup(){
+    var x=W*0.30, y=H*0.80;
+    ctx.fillStyle="rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(x,y+42,44,10,0,0,7); ctx.fill();
+    ctx.fillStyle="rgba(230,225,205,.85)"; ctx.fillRect(x-28,y-30,56,64);
+    ctx.fillStyle="rgba(120,80,40,.75)"; ctx.fillRect(x-26,y-4,52,36);
+    ctx.strokeStyle="rgba(200,195,175,.9)"; ctx.lineWidth=6;
+    ctx.beginPath(); ctx.arc(x+34,y+6,18,-1.1,1.1); ctx.stroke();
+  }
+  function drawScene(){
+    try{
+      ctx.clearRect(0,0,W,H);
+      drawDesk(); drawPaper(); drawCup(); drawCalc(); drawRuler();
+    }catch(e){ if(window.console) console.error(e); }
+  }
+  function fmt(n){
+    if(!isFinite(n)) return "—";
+    var a=Math.abs(n);
+    if(a!==0 && (a<0.001||a>=1e9)) return n.toExponential(4);
+    return (Math.round(n*1e6)/1e6).toString();
+  }
+  function fillUnits(){
+    var from=document.getElementById("from"), to=document.getElementById("to");
+    var keys=Object.keys(CATS[S.cat].units);
+    from.innerHTML=keys.map(function(k){ return "<option>"+k+"</option>"; }).join("");
+    to.innerHTML=from.innerHTML;
+    S.from=keys[0]; S.to=keys[Math.min(1,keys.length-1)];
+    if(S.cat==="length"){ S.from="متر"; S.to="قدم"; }
+    from.value=S.from; to.value=S.to;
+    document.getElementById("hudCat").textContent=CATS[S.cat].name;
+    factorTable();
+  }
+  function factorTable(){
+    var tb=document.querySelector("#factorTable tbody");
+    var u=CATS[S.cat].units, rows="";
+    Object.keys(u).forEach(function(k){
+      var v = S.cat==="temp" ? "معادلة تحويل مباشرة" : fmt(u[k])+" "+CATS[S.cat].base;
+      rows+="<tr><td>"+k+"</td><td>"+v+"</td></tr>";
+    });
+    tb.innerHTML=rows;
+  }
+  function logRow(txt){
+    var ul=document.getElementById("logList");
+    if(S.logRows===0) ul.innerHTML="";
+    var li=document.createElement("li"); li.textContent=txt;
+    ul.insertBefore(li,ul.firstChild); S.logRows++;
+  }
+  function update(log){
+    S.val=parseFloat(document.getElementById("val").value);
+    if(isNaN(S.val)) S.val=0;
+    S.out=convert(S.val,S.cat,S.from,S.to);
+    document.getElementById("hudOut").textContent=fmt(S.out)+" "+S.to;
+    document.getElementById("resultLine").textContent=S.val+" "+S.from+" = "+fmt(S.out)+" "+S.to;
+    document.getElementById("hudCount").textContent=S.count;
+    // marker position: 0..1 based on base-unit value within category scale
+    var baseVal = convert(S.val,S.cat,S.from, Object.keys(CATS[S.cat].units)[0]);
+    var scale = Math.min(1, Math.max(0, Math.log10(Math.max(1e-6,Math.abs(baseVal)))/3));
+    S.marker = scale;
+    if(log) logRow(S.val+" "+S.from+" = "+fmt(S.out)+" "+S.to);
+  }
+  document.getElementById("cat").addEventListener("change",function(e){
+    S.cat=e.target.value; fillUnits(); update(false); clickSound();
+  });
+  document.getElementById("from").addEventListener("change",function(e){ S.from=e.target.value; update(false); clickSound(); });
+  document.getElementById("to").addEventListener("change",function(e){ S.to=e.target.value; update(false); clickSound(); });
+  document.getElementById("val").addEventListener("input",function(){ S.count++; update(true); });
+  document.getElementById("btnSwap").addEventListener("click",function(){
+    var a=S.from; S.from=S.to; S.to=a;
+    document.getElementById("from").value=S.from; document.getElementById("to").value=S.to;
+    S.count++; update(true); clickSound();
+  });
+  window.addEventListener("error",function(e){ if(window.console) console.error("err",e.message); });
+  window.__muhawwil={state:function(){
+    return {cat:S.cat, from:S.from, to:S.to, val:S.val, out:S.out, count:S.count, marker:S.marker,
+            logRows:S.logRows, factorRows:document.querySelectorAll("#factorTable tbody tr").length};
+  }};
+  function loop(){ drawScene(); requestAnimationFrame(loop); }
+  fillUnits(); update(false); loop();
+})();
+</script>
+</body>
+</html>
